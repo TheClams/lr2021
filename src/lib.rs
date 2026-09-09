@@ -371,13 +371,14 @@ impl<O,SPI, M> Lr2021<O,SPI, M> where
         self.buffer.cmd_status().check()
     }
 
-    /// Write a command with vairable length payload
-    /// Any feedback data will be available in side the local buffer
+    /// Write a command with variable length payload
+    ///
+    /// The payload is written straight from the caller's slice, so it may be
+    /// longer than the local buffer, e.g. a 511-byte FLRC packet.
     pub async fn cmd_data_wr(&mut self, opcode: &[u8], data: &[u8]) -> Result<(), Lr2021Error> {
         self.cmd_wr_begin(opcode).await?;
-        let rsp = &mut self.buffer.data_mut()[..data.len()];
         self.spi
-            .transfer(rsp, data).await
+            .write(data).await
             .map_err(|_| Lr2021Error::Spi)?;
         self.nss.set_high().map_err(|_| Lr2021Error::Pin)
     }
