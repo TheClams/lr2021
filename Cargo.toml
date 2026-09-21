@@ -10,7 +10,7 @@ categories = ["embedded", "no-std"]
 keywords = ["driver", "LR2021", "transceiver"]
 
 [features]
-defmt = ["dep:defmt"]
+defmt = ["dep:defmt", "embassy-time/defmt"]
 # Enable 2.4Ghz RF path (LR2021/LR2022)
 rf2g4 = []
 # Enable Adavanced FSK like FLRC/Zigbee/ZWave (LR2021)
@@ -20,7 +20,12 @@ default = ["rf2g4","fskadv"]
 
 [dependencies]
 
-embassy-time = { version = "0.5.0", features = ["defmt", "defmt-timestamp-uptime", "tick-hz-32_768", ] }
+# No tick rate and no defmt timestamp from a library: both are the
+# application's choice, and Cargo features cannot be switched back off
+# downstream. An nRF54L application, whose GRTC time driver selects
+# tick-hz-1_000_000, fails to build with E0428 (`TICK_HZ` defined twice)
+# while this crate selects tick-hz-32_768.
+embassy-time = { version = "0.5.0" }
 embassy-embedded-hal = { version = "0.5.0" }
 
 embedded-hal = "1.0.0"
