@@ -1,5 +1,18 @@
 # Change Log
 
+## [0.13.1] - 2025-11-21
+
+### Fixed
+  - Remove feature selection from embassy-time as this was creating compatibility issue with some platform.
+    => user might need to add the following line in their cargo dependency:
+
+embassy-time = { version = "0.5.0", features = ["defmt", "defmt-timestamp-uptime", "tick-hz-32_768", ] }
+
+## [0.14.0] - 2026-08-23
+
+### Added
+  - feature: "rf2g4" and "fskadv" allows to enable feature which are disabled in some new variant of the chip (LR2022/LR201x)
+
 ## [0.13.1] - 2025-12-06
 
 ### Fixed
